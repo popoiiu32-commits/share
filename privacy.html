@@ -38,7 +38,7 @@
 <body>
 <main>
   <h1>Shadow Player 개인정보처리방침</h1>
-  <p class="date">시행일: 2026년 12월 14일</p>
+  <p class="date">시행일: 2026년 12월 20일</p>
 
   <p>Shadow Player(이하 "앱")는 사용자가 듣는 노래에서 좋아하는 구간을 저장하고 반복해 들을 수 있게 해 주는 앱이에요. 앱은 회원 가입이나 로그인이 없고, 개발자가 운영하는 서버로 사용자의 개인정보를 보내지 않아요. 이 방침은 앱이 어떤 정보를 어디에서, 왜 다루는지 설명해요.</p>
 
@@ -66,6 +66,12 @@
     <li><b>곡 찾기 (YouTube 검색)</b>: YouTube Music은 앨범 곡을 재생할 때 그 곡이 어떤 영상인지 알려 주지 않아요. 그래서 이런 곡에서 구간을 저장하거나 재생할 때, 그 곡의 <b>제목과 가수 이름</b>을 YouTube Data API(Google) 검색에 보내 같은 곡을 찾아요. 계정, 이름, 연락처 같은 사용자 정보는 보내지 않아요. 이 과정에는 Google의 개인정보처리방침이 적용돼요. 같은 곡을 다른 사용자가 다시 검색하지 않도록, 찾은 결과(<b>곡 제목, 가수, 곡 길이, YouTube 영상 번호</b>)는 앱이 쓰는 Google Firebase 저장소에 함께 보관돼요. 여기에는 누가 그 곡을 들었는지, 어떤 기기인지 같은 정보는 담기지 않아요.</li>
     <li><b>앨범 이미지</b>: 곡 표지를 보여 주려고 YouTube 이미지 서버(i.ytimg.com)에서 이미지를 받아 와요.</li>
   </ul>
+
+  <h2>YouTube API 서비스</h2>
+  <div class="box">
+    <p>Shadow Player는 저장한 구간의 곡을 찾을 때 <b>YouTube API 서비스</b>를 사용해요. 앱을 사용하면 <a href="https://www.youtube.com/t/terms">YouTube 서비스 약관</a>에 동의하는 것으로 봐요. YouTube API 서비스를 통해 처리되는 정보에는 <a href="https://policies.google.com/privacy">Google 개인정보처리방침</a>이 적용돼요.</p>
+    <p>앱은 YouTube 계정에 로그인하지 않고, 사용자의 YouTube 정보에 접근하지 않아요. 휴대폰에 저장된 곡 번호는 앱을 지우거나 그 구간을 지우면 함께 지워져요.</p>
+  </div>
 
   <h2>4. 제3자 제공과 보관</h2>
   <p>앱은 위에 적은 경우 말고는 정보를 제3자에게 팔거나 제공하지 않아요. 휴대폰 안의 정보는 앱을 지우면 사라지고, 오류 진단 정보는 Firebase의 보관 기간(최대 90일)에 따라 지워져요.</p>
@@ -97,6 +103,7 @@
       <li>KakaoTalk sharing, image sharing and the share page (GitHub Pages, with the YouTube player) send data only when the user shares.</li>
       <li>Crash diagnostics (device model, Android and app version, stack trace) and an app-installation identifier (a random ID per install, used to count affected devices) go to Google Firebase Crashlytics.</li>
       <li>For YouTube Music album tracks (which YouTube Music plays without naming the video), the song's title and artist are sent to the YouTube Data API (Google) search to find the same song; no account or personal details are sent. The result (song title, artist, length and YouTube video ID, with nothing about who listened or on which device) is kept in the app's Google Firebase store so the same song isn't searched again.</li>
+      <li><b>YouTube API Services</b>: Shadow Player uses YouTube API Services to find the songs of saved parts. By using the app you agree to be bound by the <a href="https://www.youtube.com/t/terms">YouTube Terms of Service</a>; the <a href="https://policies.google.com/privacy">Google Privacy Policy</a> applies to what YouTube API Services process. The app never signs in to YouTube and doesn't access users' YouTube account data. Video IDs kept on the phone are deleted with the app or with the saved part.</li>
       <li>Contact: <a href="mailto:skcptr13@gmail.com">skcptr13@gmail.com</a></li>
     </ul>
   </section>
