@@ -56,6 +56,13 @@
   .frame > * { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
   .note { color: var(--muted); font-size: .86rem; text-align: center; margin: 0; }
   [hidden] { display: none !important; }
+  /* Opened with no song: the app's home page instead of an empty card. */
+  .about { display: flex; flex-direction: column; gap: 14px; text-align: center; }
+  .about p { margin: 0; line-height: 1.7; color: var(--paper); }
+  .about .yt { color: var(--muted); font-size: .86rem; }
+  footer { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: .8rem; color: #ffffffa0; text-align: center; }
+  footer nav { display: flex; gap: 18px; }
+  footer a { color: var(--paper); }
 </style>
 </head>
 <body>
@@ -84,7 +91,18 @@
   </nav>
   <p class="hint" id="hint" data-i18n="hint">앱이 열리지 않으면 오른쪽 위 ⋮ 에서 ‘외부 브라우저로 열기’를 눌러 주세요.</p>
 
+  <section class="about" id="about" hidden>
+    <p id="aboutText"></p>
+    <a class="btn main" id="store" href="https://play.google.com/store/apps/details?id=com.shadowplayer.app"></a>
+    <p class="yt" id="ytNote"></p>
+  </section>
+
   <div class="brand"><img class="appicon" alt="Shadow Player">SHADOW PLAYER</div>
+
+  <footer>
+    <nav><a href="privacy.html" id="privacyLink">Privacy Policy</a><a href="terms.html" id="termsLink">Terms of Service</a></nav>
+    <div>© SHADOW31 · skcptr13@gmail.com</div>
+  </footer>
 </main>
 <script>
   // The same fields as the KakaoTalk card's "Shadow Player로 열기":
@@ -268,6 +286,31 @@
       api.src = 'https://www.youtube.com/iframe_api';
       document.head.appendChild(api);
     });
+  }
+
+  // Opened with no song (the site's home): what the app is, where to get it, the policies.
+  const HOME = {
+    ko: { slogan: '다시, 그 부분', about: '좋아하는 노래의 그 부분만 저장해서 다시 듣고, 친구에게 보내세요. 음악은 YouTube Music · Spotify · 멜론 같은 내 음악 앱에서 재생돼요.',
+      store: 'Google Play에서 받기', yt: 'Shadow Player는 YouTube API 서비스를 사용합니다. 이용 시 YouTube 서비스 약관과 Google 개인정보처리방침이 적용돼요.',
+      privacy: '개인정보처리방침', terms: '이용약관' },
+    en: { slogan: 'That part, again', about: 'Save just the parts of songs you love, play them again, and send them to friends. Music plays in your own music app, such as YouTube Music or Spotify.',
+      store: 'Get it on Google Play', yt: 'Shadow Player uses YouTube API Services. By using it you agree to the YouTube Terms of Service; the Google Privacy Policy applies.',
+      privacy: 'Privacy Policy', terms: 'Terms of Service' },
+  };
+  const H = HOME[LANG] || HOME.en;
+  document.getElementById('privacyLink').textContent = H.privacy;
+  document.getElementById('termsLink').textContent = H.terms;
+  if (!key && !title) {
+    document.title = 'Shadow Player';
+    document.getElementById('phrase').textContent = H.slogan;
+    ['.card', '#preview', '.actions', '#hint'].forEach(s => { document.querySelector(s).hidden = true; });
+    document.getElementById('aboutText').textContent = H.about;
+    document.getElementById('store').textContent = H.store;
+    const yt = document.getElementById('ytNote');
+    yt.innerHTML = H.yt.replace(/(YouTube (?:서비스 약관|Terms of Service))/, '<a href="https://www.youtube.com/t/terms">$1</a>')
+      .replace(/(Google (?:개인정보처리방침|Privacy Policy))/, '<a href="https://policies.google.com/privacy">$1</a>');
+    yt.querySelectorAll('a').forEach(a => { a.style.color = 'var(--paper)'; });
+    document.getElementById('about').hidden = false;
   }
 </script>
 </body>
