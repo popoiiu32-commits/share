@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Shadow Player · 이 부분, 들어 봐</title>
-<meta name="description" content="친구가 보낸 노래의 그 부분">
-<meta property="og:title" content="이 부분, 들어 봐">
-<meta property="og:description" content="Shadow Player로 보낸 노래의 그 부분">
+<title>Shadow Player · Listen to this part</title>
+<meta name="description" content="That part of a song, sent with Shadow Player · 친구가 보낸 노래의 그 부분">
+<meta property="og:title" content="Shadow Player · 이 부분, 들어 봐 · Listen to this part">
+<meta property="og:description" content="Shadow Player로 보낸 노래의 그 부분 · That part of a song, sent with Shadow Player">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Brush+Script&family=Noto+Sans+KR:wght@400;700;900&display=swap">
 <style>
@@ -60,31 +60,31 @@
 </head>
 <body>
 <main>
-  <p class="phrase" id="phrase">이 부분, 들어 봐</p>
+  <p class="phrase" id="phrase" data-i18n="phrase">이 부분, 들어 봐</p>
 
-  <section class="card" aria-label="노래">
+  <section class="card" data-i18n-label="song" aria-label="노래">
     <div class="cover" id="cover">♪</div>
     <div class="meta">
-      <div class="title" id="title">노래</div>
+      <div class="title" id="title" data-i18n="song">노래</div>
       <div class="artist" id="artist"></div>
       <div class="span" id="span" hidden></div>
     </div>
   </section>
 
-  <section class="preview" id="preview" hidden aria-label="이 부분 미리 듣기">
-    <button class="listen" id="listen" type="button">▶ 이 부분 듣기</button>
+  <section class="preview" id="preview" hidden data-i18n-label="preview" aria-label="이 부분 미리 듣기">
+    <button class="listen" id="listen" type="button" data-i18n="listen">▶ 이 부분 듣기</button>
     <div class="frame" id="frame" hidden><div id="player"></div></div>
     <p class="note" id="note" hidden></p>
   </section>
 
   <nav class="actions">
-    <a class="btn main" id="app" href="#">앱에서 듣기</a>
-    <a class="btn" id="web" href="#">브라우저에서 듣기</a>
-    <a class="btn" id="shadow" href="#" hidden><img class="appicon" alt="">Shadow Player로 열기</a>
+    <a class="btn main" id="app" href="#" data-i18n="inApp">앱에서 듣기</a>
+    <a class="btn" id="web" href="#" data-i18n="inBrowser">브라우저에서 듣기</a>
+    <a class="btn" id="shadow" href="#" hidden><img class="appicon" alt=""><span data-i18n="openShadow">Shadow Player로 열기</span></a>
   </nav>
-  <p class="hint" id="hint">앱이 열리지 않으면 오른쪽 위 ⋮ 에서 ‘외부 브라우저로 열기’를 눌러 주세요.</p>
+  <p class="hint" id="hint" data-i18n="hint">앱이 열리지 않으면 오른쪽 위 ⋮ 에서 ‘외부 브라우저로 열기’를 눌러 주세요.</p>
 
-  <div class="brand"><img class="appicon" alt="Shadow Player 아이콘">SHADOW PLAYER</div>
+  <div class="brand"><img class="appicon" alt="Shadow Player">SHADOW PLAYER</div>
 </main>
 <script>
   // The same fields as the KakaoTalk card's "Shadow Player로 열기":
@@ -98,6 +98,60 @@
   favicon.rel = 'icon';
   favicon.href = ICON;
   document.head.appendChild(favicon);
+
+  // The page in the reader's language (the app ships in these); anything else reads English.
+  const I18N = {
+    ko: { phrase: '이 부분, 들어 봐', song: '노래', preview: '이 부분 미리 듣기', listen: '▶ 이 부분 듣기', again: '↻ 다시 듣기',
+      inApp: '앱에서 듣기', inBrowser: '브라우저에서 듣기', openShadow: 'Shadow Player로 열기',
+      hint: '앱이 열리지 않으면 오른쪽 위 ⋮ 에서 ‘외부 브라우저로 열기’를 눌러 주세요.',
+      ytApp: 'YouTube Music 앱에서 듣기', spApp: 'Spotify 앱에서 듣기', ytFind: 'YouTube Music에서 찾아 듣기',
+      blocked: '이 곡은 여기서 들을 수 없어요. 아래 버튼으로 앱에서 들어 주세요.' },
+    en: { phrase: 'Listen to this part', song: 'Song', preview: 'Preview this part', listen: '▶ Listen to this part', again: '↻ Listen again',
+      inApp: 'Listen in the app', inBrowser: 'Listen in the browser', openShadow: 'Open in Shadow Player',
+      hint: 'If the app doesn’t open, tap ⋮ at the top right and choose “Open in external browser”.',
+      ytApp: 'Listen in YouTube Music', spApp: 'Listen in Spotify', ytFind: 'Find it in YouTube Music',
+      blocked: 'This song can’t be played here. Use the button below to listen in the app.' },
+    ja: { phrase: 'この部分、聴いて', song: '曲', preview: 'この部分を試聴', listen: '▶ この部分を聴く', again: '↻ もう一度聴く',
+      inApp: 'アプリで聴く', inBrowser: 'ブラウザで聴く', openShadow: 'Shadow Playerで開く',
+      hint: 'アプリが開かない場合は、右上の ⋮ から「外部ブラウザで開く」を押してください。',
+      ytApp: 'YouTube Musicアプリで聴く', spApp: 'Spotifyアプリで聴く', ytFind: 'YouTube Musicで探して聴く',
+      blocked: 'この曲はここでは再生できません。下のボタンからアプリで聴いてください。' },
+    es: { phrase: 'Escucha esta parte', song: 'Canción', preview: 'Escuchar un adelanto', listen: '▶ Escuchar esta parte', again: '↻ Escuchar otra vez',
+      inApp: 'Escuchar en la app', inBrowser: 'Escuchar en el navegador', openShadow: 'Abrir en Shadow Player',
+      hint: 'Si la app no se abre, toca ⋮ arriba a la derecha y elige «Abrir en el navegador externo».',
+      ytApp: 'Escuchar en YouTube Music', spApp: 'Escuchar en Spotify', ytFind: 'Buscar en YouTube Music',
+      blocked: 'Esta canción no se puede reproducir aquí. Usa el botón de abajo para escucharla en la app.' },
+    pt: { phrase: 'Escuta esse trecho', song: 'Música', preview: 'Prévia deste trecho', listen: '▶ Ouvir este trecho', again: '↻ Ouvir de novo',
+      inApp: 'Ouvir no app', inBrowser: 'Ouvir no navegador', openShadow: 'Abrir no Shadow Player',
+      hint: 'Se o app não abrir, toque em ⋮ no canto superior direito e escolha “Abrir no navegador externo”.',
+      ytApp: 'Ouvir no YouTube Music', spApp: 'Ouvir no Spotify', ytFind: 'Buscar no YouTube Music',
+      blocked: 'Esta música não pode tocar aqui. Use o botão abaixo para ouvir no app.' },
+    ru: { phrase: 'Послушай этот момент', song: 'Песня', preview: 'Прослушать фрагмент', listen: '▶ Слушать фрагмент', again: '↻ Слушать снова',
+      inApp: 'Слушать в приложении', inBrowser: 'Слушать в браузере', openShadow: 'Открыть в Shadow Player',
+      hint: 'Если приложение не открылось, нажмите ⋮ справа вверху и выберите «Открыть во внешнем браузере».',
+      ytApp: 'Слушать в YouTube Music', spApp: 'Слушать в Spotify', ytFind: 'Найти в YouTube Music',
+      blocked: 'Эту песню нельзя воспроизвести здесь. Послушайте её в приложении по кнопке ниже.' },
+    hi: { phrase: 'यह हिस्सा सुनो', song: 'गाना', preview: 'यह हिस्सा पहले सुनें', listen: '▶ यह हिस्सा सुनें', again: '↻ फिर से सुनें',
+      inApp: 'ऐप में सुनें', inBrowser: 'ब्राउज़र में सुनें', openShadow: 'Shadow Player में खोलें',
+      hint: 'ऐप न खुले तो ऊपर दाईं ओर ⋮ दबाकर “बाहरी ब्राउज़र में खोलें” चुनें।',
+      ytApp: 'YouTube Music में सुनें', spApp: 'Spotify में सुनें', ytFind: 'YouTube Music में खोजें',
+      blocked: 'यह गाना यहाँ नहीं चल सकता। नीचे के बटन से ऐप में सुनें।' },
+  };
+  const LANG = (navigator.languages || [navigator.language || 'en'])
+    .map(l => l.toLowerCase().split('-')[0]).find(l => I18N[l]) || 'en';
+  const T = I18N[LANG];
+  document.documentElement.lang = LANG;
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = T[el.dataset.i18n]; });
+  document.querySelectorAll('[data-i18n-label]').forEach(el => { el.setAttribute('aria-label', T[el.dataset.i18nLabel]); });
+  // The phrase in a brush face that has the language's letters (Nanum Brush Script draws Hangul).
+  const BRUSH = { en: 'Caveat Brush', es: 'Caveat Brush', pt: 'Caveat Brush', ru: 'Marck Script', ja: 'Yuji Syuku', hi: 'Kalam' }[LANG];
+  if (BRUSH) {
+    const font = document.createElement('link');
+    font.rel = 'stylesheet';
+    font.href = 'https://fonts.googleapis.com/css2?family=' + BRUSH.replace(/ /g, '+') + '&display=swap';
+    document.head.appendChild(font);
+    document.documentElement.style.setProperty('--font-brush', '"' + BRUSH + '", "Nanum Brush Script", cursive');
+  }
 
   const q = new URLSearchParams(location.search);
   const src = q.get('src') || '';
@@ -115,7 +169,7 @@
   const enc = encodeURIComponent;
 
   if (phrase) document.getElementById('phrase').textContent = phrase;
-  document.getElementById('title').textContent = title || '노래';
+  document.getElementById('title').textContent = title || T.song;
   document.getElementById('artist').textContent = artist;
   if (end > start) {
     const span = document.getElementById('span');
@@ -141,7 +195,7 @@
   if (videoId) {
     web = 'https://www.youtube.com/watch?v=' + videoId + '&t=' + start + 's';
     app = inApp('https://music.youtube.com/watch?v=' + videoId + '&t=' + start, YT_MUSIC, web);
-    appLabel = 'YouTube Music 앱에서 듣기';
+    appLabel = T.ytApp;
     document.getElementById('cover').innerHTML = '';
     const img = document.createElement('img');
     img.src = 'https://i.ytimg.com/vi/' + videoId + '/hqdefault.jpg';
@@ -150,11 +204,11 @@
   } else if (spotifyId) {
     web = 'https://open.spotify.com/track/' + spotifyId;
     app = inApp(web, SPOTIFY, web);
-    appLabel = 'Spotify 앱에서 듣기';
+    appLabel = T.spApp;
   } else {
     web = 'https://www.youtube.com/results?search_query=' + enc(words);
     app = inApp('https://music.youtube.com/search?q=' + enc(words), YT_MUSIC, web);
-    appLabel = 'YouTube Music에서 찾아 듣기';
+    appLabel = T.ytFind;
   }
   const appBtn = document.getElementById('app');
   appBtn.href = app;
@@ -179,7 +233,7 @@
     const listen = document.getElementById('listen');
     const frame = document.getElementById('frame');
     const note = document.getElementById('note');
-    listen.textContent = '▶ 이 부분 듣기 · ' + clock(start) + ' – ' + clock(end);
+    listen.textContent = T.listen + ' · ' + clock(start) + ' – ' + clock(end);
     preview.hidden = false;
     // Played here, start to end: a plain YouTube link would only start there and run on to the end.
     document.getElementById('web').hidden = true;
@@ -193,14 +247,14 @@
         events: {
           onStateChange: e => {
             if (e.data === YT.PlayerState.ENDED) {
-              listen.textContent = '↻ 다시 듣기 · ' + clock(start) + ' – ' + clock(end);
+              listen.textContent = T.again + ' · ' + clock(start) + ' – ' + clock(end);
               listen.hidden = false;
             }
           },
           onError: () => {
             frame.hidden = true;
             listen.hidden = true;
-            note.textContent = '이 곡은 여기서 들을 수 없어요. 아래 버튼으로 앱에서 들어 주세요.';
+            note.textContent = T.blocked;
             note.hidden = false;
           },
         },
