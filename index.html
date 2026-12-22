@@ -180,13 +180,6 @@
   const end = parseInt(q.get('e') || '0', 10) || 0;
   const phrase = q.get('p');
 
-  // KakaoTalk's own browser: YouTube's player refuses to play there (every song looked "blocked"),
-  // and app links may not open. Hand the page to the phone's browser (KakaoTalk's own scheme);
-  // that browser isn't KakaoTalk, so it stays.
-  if (key && /KAKAOTALK/i.test(navigator.userAgent)) {
-    location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href);
-  }
-
   const YT_MUSIC = 'com.google.android.apps.youtube.music';
   const SPOTIFY = 'com.spotify.music';
   const android = /Android/i.test(navigator.userAgent);
@@ -278,8 +271,8 @@
             }
           },
           onError: () => {
-            // It sometimes fails once or twice and then plays: try again quietly before giving up.
-            if (retries < 2) { retries++; setTimeout(fromStart, 700); return; }
+            // It sometimes fails once or twice and then plays: try again quietly (three times) before giving up.
+            if (retries < 3) { retries++; setTimeout(fromStart, 700); return; }
             frame.hidden = true;
             listen.hidden = true;
             note.textContent = T.blocked;
