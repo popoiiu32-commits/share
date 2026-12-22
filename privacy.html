@@ -63,6 +63,7 @@
   <h2>3. 자동으로 수집되는 정보</h2>
   <ul>
     <li><b>오류 진단 정보</b>: 앱이 비정상 종료되면 오류 위치, 기기 모델, 안드로이드 버전, 앱 버전 같은 진단 정보와 앱 설치 식별자(설치마다 만들어지는 임의의 번호로, 같은 오류가 몇 대의 기기에서 났는지 세는 데 써요)가 Google Firebase Crashlytics로 전송돼요. 앱 품질을 고치는 데만 쓰이고, 이름·연락처 같은 개인 정보는 포함되지 않아요.</li>
+    <li><b>앱 사용 통계</b>: 앱을 연 횟수, 사용 시간, 본 화면, 앱 버전, 기기 모델, 국가 같은 사용 통계와 앱 설치 식별자가 Google Firebase(Google 애널리틱스)로 전송돼요. 몇 명이 앱을 쓰는지, 어떤 기능이 쓰이는지 보고 앱을 고치는 데만 써요. 광고 ID는 수집하지 않고, 광고 맞춤에도 쓰지 않아요. 이름·연락처 같은 개인 정보는 포함되지 않아요.</li>
     <li><b>곡 찾기 (YouTube 검색)</b>: YouTube Music은 앨범 곡을 재생할 때 그 곡이 어떤 영상인지 알려 주지 않아요. 그래서 이런 곡에서 구간을 저장하거나 재생할 때, 그 곡의 <b>제목과 가수 이름</b>을 YouTube Data API(Google) 검색에 보내 같은 곡을 찾아요. 계정, 이름, 연락처 같은 사용자 정보는 보내지 않아요. 이 과정에는 Google의 개인정보처리방침이 적용돼요. 같은 곡을 다른 사용자가 다시 검색하지 않도록, 찾은 결과(<b>곡 제목, 가수, 곡 길이, YouTube 영상 번호</b>)는 앱이 쓰는 Google Firebase 저장소에 함께 보관돼요. 여기에는 누가 그 곡을 들었는지, 어떤 기기인지 같은 정보는 담기지 않아요.</li>
     <li><b>앨범 이미지</b>: 곡 표지를 보여 주려고 YouTube 이미지 서버(i.ytimg.com)에서 이미지를 받아 와요.</li>
   </ul>
@@ -74,7 +75,7 @@
   </div>
 
   <h2>4. 제3자 제공과 보관</h2>
-  <p>앱은 위에 적은 경우 말고는 정보를 제3자에게 팔거나 제공하지 않아요. 휴대폰 안의 정보는 앱을 지우면 사라지고, 오류 진단 정보는 Firebase의 보관 기간(최대 90일)에 따라 지워져요.</p>
+  <p>앱은 위에 적은 경우 말고는 정보를 제3자에게 팔거나 제공하지 않아요. 휴대폰 안의 정보는 앱을 지우면 사라지고, 오류 진단 정보는 Firebase의 보관 기간(최대 90일), 사용 통계는 Google 애널리틱스의 보관 기간(2개월)에 따라 지워져요.</p>
 
   <h2>5. 사용자의 선택</h2>
   <ul>
@@ -101,6 +102,7 @@
       <li>Saved parts, memos and the current song's details (read through notification access from YouTube Music, Spotify and Melon) stay on the device.</li>
       <li>The microphone permission is used only to measure playback loudness for auto volume; nothing is recorded, stored or sent.</li>
       <li>KakaoTalk sharing, image sharing and the share page (GitHub Pages, with the YouTube player) send data only when the user shares.</li>
+      <li>Usage statistics (app opens, time in app, screens viewed, app version, device model, country) and an app-installation identifier go to Google Firebase (Google Analytics), only to see how many people use the app and which features they use. The advertising ID is not collected and nothing is used for ad personalization.</li>
       <li>Crash diagnostics (device model, Android and app version, stack trace) and an app-installation identifier (a random ID per install, used to count affected devices) go to Google Firebase Crashlytics.</li>
       <li>For YouTube Music album tracks (which YouTube Music plays without naming the video), the song's title and artist are sent to the YouTube Data API (Google) search to find the same song; no account or personal details are sent. The result (song title, artist, length and YouTube video ID, with nothing about who listened or on which device) is kept in the app's Google Firebase store so the same song isn't searched again.</li>
       <li><b>YouTube API Services</b>: Shadow Player uses YouTube API Services to find the songs of saved parts. By using the app you agree to be bound by the <a href="https://www.youtube.com/t/terms">YouTube Terms of Service</a>; the <a href="https://policies.google.com/privacy">Google Privacy Policy</a> applies to what YouTube API Services process. The app never signs in to YouTube and doesn't access users' YouTube account data. Video IDs kept on the phone are deleted with the app or with the saved part.</li>
