@@ -7,6 +7,13 @@
 <meta name="description" content="That part of a song, sent with Shadow Player · 친구가 보낸 노래의 그 부분">
 <meta property="og:title" content="Shadow Player · 이 부분, 들어 봐 · Listen to this part">
 <meta property="og:description" content="Shadow Player로 보낸 노래의 그 부분 · That part of a song, sent with Shadow Player">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Shadow Player">
+<meta property="og:image" content="https://popoiiu32-commits.github.io/share/card.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Brush+Script&family=Noto+Sans+KR:wght@400;700;900&display=swap">
 <style>
@@ -60,6 +67,16 @@
   .about { display: flex; flex-direction: column; gap: 14px; text-align: center; }
   .about p { margin: 0; line-height: 1.7; color: var(--paper); }
   .about .yt { color: var(--muted); font-size: .86rem; }
+  /* A shared list (?l=…): its songs, each opening its own part, and one button to take them all. */
+  .list { display: flex; flex-direction: column; gap: 10px; }
+  .list .sum { align-self: center; background: var(--paper); color: var(--deep); font-weight: 900; font-size: .9rem; padding: 6px 16px; border-radius: 99px; }
+  .list ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .list li a { display: flex; gap: 12px; align-items: center; text-decoration: none; color: var(--paper); background: #00000038; border: 1px solid var(--line); border-radius: 16px; padding: 8px 12px 8px 8px; }
+  .list li img, .list li .ph { width: 52px; height: 52px; border-radius: 10px; object-fit: cover; flex: none; background: linear-gradient(135deg, #5b2333, #1d0b11); display: grid; place-items: center; color: var(--rose); }
+  .list li .m { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 2px; }
+  .list li .t { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .list li .a { color: var(--muted); font-size: .84rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .list li .s { font-variant-numeric: tabular-nums; font-size: .82rem; color: var(--rose); flex: none; }
   footer { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: .8rem; color: #ffffffa0; text-align: center; }
   footer nav { display: flex; gap: 18px; }
   footer a { color: var(--paper); }
@@ -90,6 +107,14 @@
     <a class="btn" id="shadow" href="#" hidden><img class="appicon" alt=""><span data-i18n="openShadow">Shadow Player로 열기</span></a>
   </nav>
   <p class="hint" id="hint" data-i18n="hint">앱이 열리지 않으면 오른쪽 위 ⋮ 에서 ‘외부 브라우저로 열기’를 눌러 주세요.</p>
+
+  <section class="list" id="list" hidden>
+    <div class="sum" id="listSum"></div>
+    <ol id="listItems"></ol>
+    <a class="btn main" id="listTake" href="#" hidden><img class="appicon" alt=""><span id="listTakeLabel"></span></a>
+    <a class="btn" id="listStore" href="https://play.google.com/store/apps/details?id=com.shadowplayer.app"></a>
+    <p class="hint" id="listHint"></p>
+  </section>
 
   <section class="about" id="about" hidden>
     <p id="aboutText"></p>
@@ -172,6 +197,28 @@
   }
 
   const q = new URLSearchParams(location.search);
+  // The short form the app sends (c = the fields as JSON, "1" deflated / "0" plain, base64url):
+  // written out into the long form, then the page loads as before.
+  const short = q.get('c');
+  if (short) {
+    document.body.style.visibility = 'hidden';
+    (async () => {
+      try {
+        const body = short.slice(1);
+        const b64 = body.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((body.length + 3) % 4);
+        const bytes = Uint8Array.from(atob(b64), ch => ch.charCodeAt(0));
+        const text = short[0] === '1'
+          ? await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text()
+          : new TextDecoder().decode(bytes);
+        const f = JSON.parse(text);
+        const long = new URLSearchParams();
+        ['src', 'k', 't', 'a', 'd', 's', 'e', 'p', 'm'].forEach((n, i) => { if (f[i]) long.set(n, String(f[i])); });
+        location.replace(location.pathname + '?' + long.toString());
+      } catch (e) {
+        location.replace(location.pathname);
+      }
+    })();
+  }
   const src = q.get('src') || '';
   const key = q.get('k') || '';
   const title = q.get('t') || '';
@@ -304,7 +351,7 @@
   const H = HOME[LANG] || HOME.en;
   document.getElementById('privacyLink').textContent = H.privacy;
   document.getElementById('termsLink').textContent = H.terms;
-  if (!key && !title) {
+  if (!key && !title && !q.get('l') && !short) {
     document.title = 'Shadow Player';
     document.getElementById('phrase').textContent = H.slogan;
     ['.card', '#preview', '.actions', '#hint'].forEach(s => { document.querySelector(s).hidden = true; });
@@ -316,6 +363,78 @@
     yt.querySelectorAll('a').forEach(a => { a.style.color = 'var(--paper)'; });
     document.getElementById('about').hidden = false;
   }
+
+  // A shared list (저장 구간 › 목록 공유): the whole list rides in l (JSON, deflated, base64url).
+  const LIST = {
+    ko: { def: '나의 하이라이트', sum: (n, p, t) => n + '곡 · ' + p + '구간 · ' + t, take: 'Shadow Player로 모두 받기', store: 'Google Play에서 Shadow Player 받기',
+      hint: '받으면 이 구간들만 차례로 이어서 재생돼요. 노래를 누르면 그 부분을 여기서 들어 볼 수 있어요.', bad: '목록을 열 수 없어요.' },
+    en: { def: 'My highlights', sum: (n, p, t) => n + ' songs · ' + p + ' parts · ' + t, take: 'Get them all in Shadow Player', store: 'Get Shadow Player on Google Play',
+      hint: 'Once taken, just these parts play one after another. Tap a song to hear its part here.', bad: 'This list can’t be opened.' },
+    ja: { def: 'わたしのハイライト', sum: (n, p, t) => n + '曲 · ' + p + '区間 · ' + t, take: 'Shadow Playerにすべて受け取る', store: 'Google PlayでShadow Playerを入手',
+      hint: '受け取ると、これらの区間だけが順番に再生されます。曲を押すとその部分をここで聴けます。', bad: 'このリストは開けません。' },
+    es: { def: 'Mis destacados', sum: (n, p, t) => n + ' canciones · ' + p + ' partes · ' + t, take: 'Recibir todo en Shadow Player', store: 'Consigue Shadow Player en Google Play',
+      hint: 'Al recibirla, solo estas partes suenan una tras otra. Toca una canción para oír su parte aquí.', bad: 'No se puede abrir esta lista.' },
+    pt: { def: 'Meus destaques', sum: (n, p, t) => n + ' músicas · ' + p + ' trechos · ' + t, take: 'Receber tudo no Shadow Player', store: 'Baixe o Shadow Player no Google Play',
+      hint: 'Ao receber, só esses trechos tocam um após o outro. Toque numa música para ouvir o trecho aqui.', bad: 'Não foi possível abrir esta lista.' },
+    ru: { def: 'Мои хайлайты', sum: (n, p, t) => 'Песен: ' + n + ' · фрагментов: ' + p + ' · ' + t, take: 'Забрать всё в Shadow Player', store: 'Скачать Shadow Player в Google Play',
+      hint: 'После этого будут играть только эти фрагменты, один за другим. Нажмите на песню, чтобы послушать её фрагмент здесь.', bad: 'Этот список не открывается.' },
+    hi: { def: 'मेरे हाइलाइट्स', sum: (n, p, t) => n + ' गाने · ' + p + ' हिस्से · ' + t, take: 'सब Shadow Player में लें', store: 'Google Play से Shadow Player पाएँ',
+      hint: 'लेने पर सिर्फ़ ये हिस्से एक के बाद एक चलेंगे। गाने पर टैप करके उसका हिस्सा यहाँ सुनें।', bad: 'यह लिस्ट नहीं खुल सकती।' },
+  };
+  const packed = q.get('l');
+  if (packed) (async () => {
+    const L = LIST[LANG] || LIST.en;
+    ['.card', '#preview', '.actions', '#hint'].forEach(s => { document.querySelector(s).hidden = true; });
+    document.getElementById('list').hidden = false;
+    document.getElementById('listStore').textContent = L.store;
+    let data;
+    try {
+      const b64 = packed.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((packed.length + 3) % 4);
+      const bytes = Uint8Array.from(atob(b64), ch => ch.charCodeAt(0));
+      const text = await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+      data = JSON.parse(text);
+    } catch (e) { data = null; }
+    if (!data || !Array.isArray(data.p)) {
+      document.getElementById('phrase').textContent = L.bad;
+      return;
+    }
+    const name = (data.n || '').trim() || L.def;
+    document.getElementById('phrase').textContent = name;
+    document.title = name + ' · Shadow Player';
+    const parts = data.p.slice(0, 30).map(a => ({ c: a[0], k: String(a[1] || ''), t: String(a[2] || ''), a: String(a[3] || ''), d: a[4] | 0, s: a[5] | 0, e: a[6] | 0, m: String(a[7] || '') }));
+    const songs = new Set(parts.map(p => p.c + '|' + p.k)).size;
+    const total = parts.reduce((n, p) => n + Math.max(0, p.e - p.s), 0);
+    document.getElementById('listSum').textContent = L.sum(songs, parts.length, clock(total));
+    const SRC = { s: SPOTIFY, m: 'com.iloen.melon', y: '' };
+    const list = document.getElementById('listItems');
+    parts.forEach(p => {
+      // Each song opens this page for its own part (played here for YouTube songs).
+      const one = new URLSearchParams({ src: SRC[p.c] || '', k: p.k, t: p.t, a: p.a, d: p.d, s: p.s, e: p.e, m: p.m });
+      const li = document.createElement('li');
+      const a = document.createElement('a');
+      a.href = '?' + one.toString();
+      const vid = p.c === 'y' && /^[\w-]{11}$/.test(p.k) ? p.k : null;
+      const pic = vid ? Object.assign(document.createElement('img'), { src: 'https://i.ytimg.com/vi/' + vid + '/default.jpg', alt: '', loading: 'lazy' })
+        : Object.assign(document.createElement('div'), { className: 'ph', textContent: '♪' });
+      const meta = document.createElement('div');
+      meta.className = 'm';
+      meta.append(Object.assign(document.createElement('div'), { className: 't', textContent: p.t }),
+        Object.assign(document.createElement('div'), { className: 'a', textContent: p.a }));
+      a.append(pic, meta, Object.assign(document.createElement('div'), { className: 's', textContent: clock(p.s) + '–' + clock(p.e) }));
+      li.appendChild(a);
+      list.appendChild(li);
+    });
+    // Shadow Player on Android takes the whole list (the same l the app packed).
+    const hint = document.getElementById('listHint');
+    hint.textContent = L.hint;
+    if (android) {
+      const take = document.getElementById('listTake');
+      take.href = 'intent://list?l=' + packed + '#Intent;scheme=shadowplayer;package=com.shadowplayer.app;S.browser_fallback_url=' +
+        enc('https://play.google.com/store/apps/details?id=com.shadowplayer.app') + ';end';
+      document.getElementById('listTakeLabel').textContent = L.take;
+      take.hidden = false;
+    }
+  })();
 </script>
 </body>
 </html>
