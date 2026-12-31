@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Shadow Player · Listen to this part</title>
 <meta name="description" content="That part of a song, sent with Shadow Player · 친구가 보낸 노래의 그 부분">
-<meta property="og:title" content="Shadow Player · 이 부분, 들어 봐 · Listen to this part">
-<meta property="og:description" content="Shadow Player로 보낸 노래의 그 부분 · That part of a song, sent with Shadow Player">
+<meta property="og:title" content="이 부분, 들어 봐 · Listen to this part">
+<meta property="og:description" content="눌러서 바로 들어 보세요 · Tap to listen">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Shadow Player">
 <meta property="og:image" content="https://popoiiu32-commits.github.io/share/card.jpg">
@@ -219,6 +219,43 @@
       }
     })();
   }
+  // The shortest form: y = <YouTube video>.<start>.<end>, sp = <Spotify track>.<start>.<end>. The
+  // song's name isn't in it: asked from YouTube or Spotify, then on to the long form.
+  const quick = q.get('y') || q.get('sp');
+  if (quick) {
+    document.body.style.visibility = 'hidden';
+    (async () => {
+      const spotify = !q.get('y');
+      const m = quick.match(spotify ? /^([A-Za-z0-9]{22})\.(\d+)\.(\d+)$/ : /^([\w-]{11})\.(\d+)\.(\d+)$/);
+      if (!m) { location.replace(location.pathname); return; }
+      let name = '', by = '';
+      try {
+        const stop = new AbortController();
+        setTimeout(() => stop.abort(), 4000);
+        const r = await fetch(spotify
+          ? 'https://open.spotify.com/oembed?url=' + encodeURIComponent('https://open.spotify.com/track/' + m[1])
+          : 'https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + m[1]), { signal: stop.signal });
+        const o = await r.json();
+        name = o.title || '';
+        by = o.author_name || '';
+        if (!spotify && !/ - Topic$/.test(by)) {
+          // A video's title, not a song's: "Artist - Song (Official Video)".
+          name = name.replace(/\s*[(\[][^()\[\]]*\b(official|video|audio|lyrics?|visualizer|m\/?v|4k|hd)\b[^()\[\]]*[)\]]/gi, '').trim() || name;
+          const two = name.match(/^(.+?) [-–—] (.+)$/);
+          if (two) { by = two[1]; name = two[2]; }
+        }
+        by = by.replace(/ - Topic$/, '');
+      } catch (e) { /* No name: the part still plays. */ }
+      const long = new URLSearchParams();
+      if (spotify) long.set('src', 'com.spotify.music');
+      long.set('k', (spotify ? 'spotify:track:' : '') + m[1]);
+      if (name) long.set('t', name.slice(0, 200));
+      if (by) long.set('a', by.slice(0, 200));
+      long.set('s', m[2]);
+      long.set('e', m[3]);
+      location.replace(location.pathname + '?' + long.toString());
+    })();
+  }
   const src = q.get('src') || '';
   const key = q.get('k') || '';
   const title = q.get('t') || '';
@@ -351,7 +388,7 @@
   const H = HOME[LANG] || HOME.en;
   document.getElementById('privacyLink').textContent = H.privacy;
   document.getElementById('termsLink').textContent = H.terms;
-  if (!key && !title && !q.get('l') && !short) {
+  if (!key && !title && !q.get('l') && !short && !quick) {
     document.title = 'Shadow Player';
     document.getElementById('phrase').textContent = H.slogan;
     ['.card', '#preview', '.actions', '#hint'].forEach(s => { document.querySelector(s).hidden = true; });
